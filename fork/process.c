@@ -22,7 +22,7 @@ int KERNEL_free(void *ptr)
 {
     int stack_lower_bound = 100;
     // 检查指针是否位于模拟器堆中（地址大于 100）
-    if ((uint64_t)stack_lower_bound > (uint64_t)ptr)
+    if (ptr != NULL && (uint64_t)stack_lower_bound < (uint64_t)ptr)
     {
         // ptr 指向模拟器堆区域，执行释放
         free(ptr);

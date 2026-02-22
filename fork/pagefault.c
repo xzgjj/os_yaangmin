@@ -103,6 +103,11 @@ pte123_t *get_pagetableentry(pte123_t *pgd, address_t *vaddr, int level, int all
                     // 注意：这是48位地址，高位全为0
                     // 且sizeof(pte123_t) == sizeof(pte4_t)
                     pte123_t *new_tab = (pte123_t *)KERNEL_malloc(PAGE_TABLE_ENTRY_NUM * sizeof(pte123_t));
+                    if (new_tab == NULL)
+                    {
+                        return NULL;
+                    }
+                    memset(new_tab, 0, PAGE_TABLE_ENTRY_NUM * sizeof(pte123_t));
                     
                     // 设置当前PTE指向新分配的页表
                     // .paddr字段为50位
@@ -210,7 +215,6 @@ void map_pte4(pte4_t *pte, uint64_t ppn)
     assert(0 <= ppn && ppn < MAX_NUM_PHYSICAL_PAGE);
     // 必须使用空闲的反向映射槽位
     // assert(page_map[ppn].allocated == 0);  // 注释掉，因为可能已分配但共享
-    assert(page_map[ppn].dirty == 0);
     // 确保不超过最大共享数量限制
     assert(page_map[ppn].reversed_counter < MAX_REVERSED_MAPPING_NUMBER);
 
@@ -220,7 +224,7 @@ void map_pte4(pte4_t *pte, uint64_t ppn)
     // 设置四级页表项
     pte->present = 1;   // 标记为存在
     pte->ppn = ppn;     // 设置物理页号
-    pte->dirty = 0;     // 初始为干净页
+    pte->dirty = page_map[ppn].dirty ? 1 : 0;  // 共享映射时继承脏位
 
     // 更新物理页描述符的反向映射信息
     page_map[ppn].allocated = 1;    // 标记为已分配

@@ -141,7 +141,7 @@ static int can_vmas_merge(vm_area_t *prev, vm_area_t *next)  // 判断两个VMA�
 {
     assert(prev != NULL && next != NULL);  // 断言两个节点非空
     assert(prev->vma_start < next->vma_start);  // 断言前一个的起始小于后一个的起始
-    assert(prev->vma_end < next->vma_start);  // 断言前一个的结束小于后一个的起始
+    assert(prev->vma_end <= next->vma_start);  // 断言前一个的结束不大于后一个的起始
     return strcmp(prev->filepath, next->filepath) == 0 &&  // 文件路径相同
         prev->mode_value == next->mode_value &&  // 模式值相同
         prev->vma_end == next->vma_start;  // 前一个的结束等于后一个的起始（连续）
@@ -150,6 +150,10 @@ static int can_vmas_merge(vm_area_t *prev, vm_area_t *next)  // 判断两个VMA�
 static void check_vm_areas(pcb_t *proc)  // 检查VMA区域的有效性
 {
     assert(proc != NULL);
+    if (proc->mm.vma.count <= 0)
+    {
+        return;
+    }
     // 通常第一个区域是.text代码区
     vm_area_t *head = (vm_area_t *)proc->mm.vma.head;
     vm_area_t *prev = head;
@@ -176,6 +180,9 @@ static void check_vm_areas(pcb_t *proc)  // 检查VMA区域的有效性
         assert((next->vma_end % PAGE_SIZE) == 0);      // 检查页对齐
         assert(next->vma_start < next->vma_end);       // 检查起始小于结束
         assert((next->vma_end - next->vma_start) % PAGE_SIZE == 0);  // 检查大小为页的倍数
+
+        prev = next;
+        next = next->next;
     }
 }
 
@@ -209,6 +216,7 @@ int vma_add_area(pcb_t *proc, vm_area_t *area)  // 向进程添加VMA区域
             
         // 寻找正确的VMA位置
         vm_area_t *p = head;
+        vm_area_t *tail = head;
         int count = proc->mm.vma.count;
 
         // 1 注意VMA应该是排序的
@@ -231,19 +239,20 @@ int vma_add_area(pcb_t *proc, vm_area_t *area)  // 向进程添加VMA区域
                 }
             }
 
+            tail = p;
             p = p->next;  // 移动到下一个节点
         }
 
         // 链表末尾的起始地址 < vma起始地址
-        if (can_vmas_merge(p, area) == 1)  // 尝试向后合并
+        if (can_vmas_merge(tail, area) == 1)  // 尝试向后合并
         {
-            p->vma_end = area->vma_end;
+            tail->vma_end = area->vma_end;
             return 1;
         }
         else  // 不能合并，插入到末尾
         {
             linkedlist_internal_insert_after(&(proc->mm.vma),
-                &vma_interface, (uint64_t)p, (uint64_t)area);
+                &vma_interface, (uint64_t)tail, (uint64_t)area);
             return 1;
         }
     }
@@ -272,6 +281,11 @@ static pte4_t *create_pagetable(pte123_t *pt, uint64_t *vpns, int level)  // 创
     else  // 页表项不存在
     {
         pte123_t *newpt_next = KERNEL_malloc(PAGE_TABLE_ENTRY_NUM * sizeof(pte123_t));
+        if (newpt_next == NULL)
+        {
+            return NULL;
+        }
+        memset(newpt_next, 0, PAGE_TABLE_ENTRY_NUM * sizeof(pte123_t));
         pte->present = 1;
         pte->paddr = (uint64_t)newpt_next;
         return create_pagetable(newpt_next, vpns, level + 1);  // 递归创建下一级
@@ -293,6 +307,11 @@ void setup_pagetable_from_vma(pcb_t *proc)  // 从VMA设置页表
     if (proc->mm.pgd == NULL)  // 页全局目录为空则分配
     {
         proc->mm.pgd = KERNEL_malloc(PAGE_TABLE_ENTRY_NUM * sizeof(pte123_t));
+        if (proc->mm.pgd == NULL)
+        {
+            return;
+        }
+        memset(proc->mm.pgd, 0, PAGE_TABLE_ENTRY_NUM * sizeof(pte123_t));
     }
 
     vm_area_t *a = (vm_area_t *)(proc->mm.vma.head);

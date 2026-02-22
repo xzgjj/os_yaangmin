@@ -116,6 +116,12 @@ static pte123_t *copy_pagetable(pte123_t *src, int level)
     // 为目标页表分配一页内存
     pte123_t *dst = KERNEL_malloc(sizeof(pte123_t) * PAGE_TABLE_ENTRY_NUM);
 
+    // 检查内存分配是否成功
+    if (dst == NULL)
+    {
+        return NULL;  // 内存分配失败
+    }
+
     // 复制当前页表内容
     memcpy(dst, src, sizeof(pte123_t) * PAGE_TABLE_ENTRY_NUM);
 
@@ -148,11 +154,6 @@ static pte123_t *copy_pagetable(pte123_t *src, int level)
 
     // 非叶子页表处理（level 1-3）：递归复制下级页表
     // 注意：level参数范围应为1-4，由调用者保证
-
-    // 检查内存分配是否成功
-    if (dst == NULL) {
-        return NULL;  // 内存分配失败
-    }
 
     // 遍历所有页表项，递归复制下级页表
     for (int i = 0; i < PAGE_TABLE_ENTRY_NUM; ++i)

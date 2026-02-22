@@ -137,7 +137,16 @@ int main()  // shell主程序入口
         printf(GREENSTR("[%d] > "), shell_pid);
 
         // 读取用户输入
-        fgets(input_chars, MAX_LENGTH_USERINPUT, stdin);
+        if (fgets(input_chars, MAX_LENGTH_USERINPUT, stdin) == NULL)
+        {
+            if (feof(stdin))
+            {
+                printf("\n");
+                break;
+            }
+            clearerr(stdin);
+            continue;
+        }
         parse_userinput(input_chars, &input);
 
         if (input.type == EMPTY)  // 空输入处理
@@ -161,12 +170,17 @@ static void child_process(userinput_t *input)  // 创建子进程执行外部命
     // 处理程序在作业被添加到列表后应删除它
     sigset_t mask, prev;
     sigemptyset(&mask);
-    sigaddset(&mask, SIGCHLD | SIGINT | SIGTSTP);
+    sigaddset(&mask, SIGCHLD);
+    sigaddset(&mask, SIGINT);
+    sigaddset(&mask, SIGTSTP);
     sigprocmask(SIG_BLOCK, &mask, &prev);  // 阻塞关键信号
 
     pid_t pid = fork();  // 创建子进程
     if (pid == 0)  // 子进程代码
     {
+        // 让子进程成为新的进程组组长，便于父进程按作业组转发信号
+        setpgid(0, 0);
+
         // 新创建的子进程将继承父进程的信号
         // 挂起向量和阻塞向量。
         // 解除阻塞并重置，以防后续execve会fork
@@ -180,8 +194,17 @@ static void child_process(userinput_t *input)  // 创建子进程执行外部命
             exit(-1);
         }
     }
+    else if (pid < 0)
+    {
+        sigprocmask(SIG_SETMASK, &prev, NULL);
+        printf(REDSTR("fork失败\n"));
+        return;
+    }
     else  // 父进程代码
     {
+        // 与子进程同样设置进程组，避免父子竞争窗口
+        setpgid(pid, pid);
+
         if (input->type == FOREGROUND_JOB)  // 前台作业处理
         {
             // 临界区
@@ -277,7 +300,7 @@ static void sigchld_handler(int sig)  // SIGCHLD信号处理函数
         if (WIFEXITED(status))  // 正常退出
         {
             // 子进程正常退出：exit()或从main()返回
-            safe_printf(BLUESTR("[%u] 正常退出\n"));
+            safe_printf(BLUESTR("[%u] 正常退出\n"), pid);
             job_delete(pid);  // 从作业列表删除
         }
 
@@ -360,7 +383,11 @@ static int job_add(pid_t pid, job_state_t state, char *argstr)  // 添加作业
             // 插入到此作业
             job_list[i].pid = pid;  // 设置PID
             job_list[i].state = state;  // 设置状态
-            strcpy(job_list[i].argstr, argstr);  // 复制参数字符串
+            if (argstr != NULL)
+            {
+                strncpy(job_list[i].argstr, argstr, sizeof(job_list[i].argstr) - 1);  // 复制参数字符串
+                job_list[i].argstr[sizeof(job_list[i].argstr) - 1] = '\0';
+            }
             return 1;  // 成功添加
         }
     }
@@ -465,6 +492,13 @@ static void parse_userinput(
 
         if (input[i] != ' ' && (p == -1 || input[p] == ' '))  // 单词开始位置
         {
+            if (result->argc >= (MAX_ARG_COUNT - 1))
+            {
+                printf(REDSTR("参数数量超过上限 %d\n"), MAX_ARG_COUNT - 1);
+                result->type = EMPTY;
+                result->argc = 0;
+                return;
+            }
             result->argc += 1;  // 增加参数计数
         }
         p = i;  // 更新前一个字符索引
@@ -476,8 +510,14 @@ static void parse_userinput(
     for (int i = 0; i < MAX_LENGTH_USERINPUT; ++ i)  // 第二次遍历，提取参数
     {
         if ((input[i] == ' ' || input[i] == '\0' || input[i] == '\n') && 
-            (p != -1 || input[p] != ' '))  // 单词结束位置
+            (p != -1 && input[p] != ' '))  // 单词结束位置
         {
+            if (j >= (MAX_ARG_COUNT - 1))
+            {
+                result->type = EMPTY;
+                result->argc = 0;
+                return;
+            }
             strncpy(result->buffer[j], &input[w], i - w);  // 复制单词到缓冲区
             result->buffer[j][i - w] = '\0';  // 添加字符串终止符
             result->argv[j] = result->buffer[j];  // 设置argv指针
@@ -497,6 +537,10 @@ static void parse_userinput(
         {
             break;
         }
+    }
+    if (j < MAX_ARG_COUNT)
+    {
+        result->argv[j] = NULL;
     }
 
     if (result->argc >= 2 &&
