@@ -1,0 +1,5 @@
+[ 0 ]  ./cmd.py
+[ 1 ]  -b
+[ 2 ]  malloc
+================
+gcc -Wall -Wextra -Wextra -g -O0 -Werror -std=gnu99 -Wno-unused-but-set-variable -Wno-unused-variable -Wno-unused-function -I ./src -DDEBUG_MALLOC -DREDBLACK_TREE ./src/common/convert.c ./src/algorithm/linkedlist.c ./src/algorithm/bst.c ./src/algorithm/rbt.c ./src/malloc/block.c ./src/malloc/small_list.c ./src/malloc/implicit_list.c ./src/malloc/explicit_list.c ./src/malloc/segregated_list.c ./src/malloc/redblack_tree.c ./src/malloc/mem_alloc.c ./src/tests/test_malloc.c -o ./bin/malloc

@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(find /mnt/d/vsc_code/os_yaangmin -type f -name \"*.c\" -exec grep -l \"cache\" {} \\\\; 2>/dev/null | head -20)",
+      "Bash(cd /mnt/d/vsc_code/os_yaangmin/test && gcc -Wall -g -std=c11 -o test_shell_unit test_shell_unit.c 2>&1)",
+      "Bash(./test_shell_unit 2>&1)",
+      "Bash(find /mnt/d/vsc_code/os_yaangmin/bcst_csapp-main -type f -name \"*cache*\" -o -name \"*sram*\" 2>/dev/null | head -20)",
+      "Bash(cd /mnt/d/vsc_code/os_yaangmin/shell_lab && gcc -Wall -g -std=c11 -o tsh tsh.c 2>&1)",
+      "Bash(echo quit | ./tsh 2>&1)",
+      "Bash(echo quit | ./tsh -p 2>&1)",
+      "Bash(echo quit | ./tsh -p >/dev/null 2>&1; echo \"Exit code: $?\")",
+      "Bash(cd /mnt/d/vsc_code/os_yaangmin/bcst_csapp-main && ./bin/frk 2>&1 | head -50)",
+      "Bash(gcc -fcommon -Wall -g -O0 -std=gnu11 -Wno-unused-but-set-variable -Wno-unused-variable -Wno-unused-function -Wno-format -include malloc.h -Daligned_alloc=_aligned_malloc -I . -I bcst_csapp-main/src -DDEBUG_INSTRUCTION_CYCLE -DUSE_PAGETABLE_VA2PA -DUSE_FORK_NAIVE_COPY -c bcst_csapp-main/src/hardware/cpu/isa.c -o /tmp/isa.o 2>&1 | head -20)",
+      "Bash(gcc -fcommon -Wall -g -O0 -std=gnu11 -Wno-unused-but-set-variable -Wno-unused-variable -Wno-unused-function -Wno-format -include malloc.h -I . -I bcst_csapp-main/src -DDEBUG_INSTRUCTION_CYCLE -DUSE_PAGETABLE_VA2PA -DUSE_FORK_NAIVE_COPY -c bcst_csapp-main/src/hardware/cpu/isa.c -o /tmp/isa.o 2>&1 | head -5)",
+      "Bash(./bin/frk_naive.exe 2>&1 | head -20)",
+      "Bash(gcc -std=gnu11 -fsyntax-only -fanalyzer -I bcst_csapp-main/src -I . bcst_csapp-main/src/hardware/cpu/mmu.c 2>&1 | head -30)",
+      "Bash(cmd /c dir)",
+      "Bash(cmd /c \"dir /B\")",
+      "Bash(powershell -Command \"Get-ChildItem -Name\")",
+      "Bash(powershell -Command \"Get-ChildItem -Name headers\")",
+      "Bash(powershell -Command \"Get-ChildItem -Name malloc\")",
+      "Bash(powershell -Command \"Get-ChildItem -Name memory\")",
+      "Bash(tee:*)",
+      "Bash(where:*)",
+      "Bash(gcc:*)",
+      "Bash(1:*)",
+      "Bash(else:*)",
+      "Bash(fi:*)"
+    ]
+  }
+}

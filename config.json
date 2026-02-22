@@ -1,0 +1,266 @@
+﻿{
+  "copyright": "",
+  "malloc": {
+    "build": [
+      "gcc",
+      "-Wall",
+      "-Wextra",
+      "-g",
+      "-O0",
+      "-std=gnu11",
+      "-fcommon",
+      "-Wno-unused-variable",
+      "-Wno-unused-function",
+      "-Wno-unused-but-set-variable",
+      "-I",
+      ".",
+      "-DDEBUG_MALLOC",
+      "-DEXPLICIT_FREE_LIST",
+      "common/convert.c",
+      "algorithm/linkedlist.c",
+      "algorithm/bst.c",
+      "malloc/block.c",
+      "malloc/small_list.c",
+      "malloc/implicit_list.c",
+      "malloc/explicit_list.c",
+      "malloc/segregated_list.c",
+      "malloc/mem_alloc.c",
+      "test/test_malloc.c",
+      "-o",
+      "bin/malloc.exe"
+    ],
+    "test": [
+      "bin/malloc.exe"
+    ],
+    "debug": [
+      "gdb",
+      "-q",
+      "--args",
+      "bin/malloc.exe"
+    ],
+    "memcheck": [
+      "python",
+      "test/run_memcheck_malloc.py"
+    ]
+  },
+  "bst": {
+    "build": [
+      "gcc",
+      "-Wall",
+      "-Wextra",
+      "-g",
+      "-O0",
+      "-std=gnu11",
+      "-Wno-unused-variable",
+      "-Wno-unused-function",
+      "-I",
+      ".",
+      "common/convert.c",
+      "algorithm/bst.c",
+      "test/test_bst.c",
+      "-o",
+      "bin/bst.exe"
+    ],
+    "test": [
+      "bin/bst.exe"
+    ],
+    "debug": [
+      "gdb",
+      "-q",
+      "--args",
+      "bin/bst.exe"
+    ],
+    "memcheck": [
+      "python",
+      "test/run_memcheck_malloc.py"
+    ]
+  },
+  "rbt": {
+    "build": [
+      "gcc",
+      "-Wall",
+      "-Wextra",
+      "-g",
+      "-O0",
+      "-std=gnu11",
+      "-Wno-unused-variable",
+      "-Wno-unused-function",
+      "-I",
+      ".",
+      "common/convert.c",
+      "algorithm/bst.c",
+      "algorithm/rbt.c",
+      "test/test_rbt.c",
+      "-o",
+      "bin/rbt.exe"
+    ],
+    "test": [
+      "bin/rbt.exe"
+    ],
+    "debug": [
+      "gdb",
+      "-q",
+      "--args",
+      "bin/rbt.exe"
+    ],
+    "memcheck": [
+      "python",
+      "test/run_memcheck_malloc.py"
+    ]
+  },
+  "shell_unit": {
+    "build": [
+      "gcc",
+      "-Wall",
+      "-Wextra",
+      "-g",
+      "-O0",
+      "-std=gnu11",
+      "test/test_shell_unit.c",
+      "-o",
+      "bin/shell_unit.exe"
+    ],
+    "test": [
+      "bin/shell_unit.exe"
+    ],
+    "debug": [
+      "gdb",
+      "-q",
+      "--args",
+      "bin/shell_unit.exe"
+    ],
+    "memcheck": [
+      "python",
+      "-c",
+      "print('shell_unit memcheck not configured')"
+    ]
+  },
+  "fork_syntax": {
+    "build": [
+      "gcc",
+      "-std=gnu11",
+      "-Wall",
+      "-Wextra",
+      "-fsyntax-only",
+      "-I",
+      ".",
+      "-include",
+      "malloc.h",
+      "fork/fork.c",
+      "fork/process.c",
+      "fork/pagefault.c",
+      "fork/schedule.c",
+      "fork/syscall.c",
+      "fork/vmarea.c",
+      "test/test_fork.c"
+    ],
+    "test": [
+      "python",
+      "-c",
+      "print('fork_syntax build-only check done')"
+    ],
+    "debug": [
+      "python",
+      "-c",
+      "print('fork_syntax has no runtime binary')"
+    ],
+    "memcheck": [
+      "python",
+      "-c",
+      "print('fork_syntax has no runtime binary')"
+    ]
+  },
+  "link_syntax": {
+    "build": [
+      "gcc",
+      "-std=gnu11",
+      "-Wall",
+      "-Wextra",
+      "-fsyntax-only",
+      "-I",
+      ".",
+      "linker/parseElf.c",
+      "linker/staticlink.c"
+    ],
+    "test": [
+      "python",
+      "-c",
+      "print('link_syntax build-only check done')"
+    ],
+    "debug": [
+      "python",
+      "-c",
+      "print('link_syntax has no runtime binary')"
+    ],
+    "memcheck": [
+      "python",
+      "-c",
+      "print('link_syntax has no runtime binary')"
+    ]
+  },
+  "cache_syntax": {
+    "build": [
+      "gcc",
+      "-std=gnu11",
+      "-Wall",
+      "-Wextra",
+      "-fsyntax-only",
+      "-I",
+      ".",
+      "memory/cache/sram.c"
+    ],
+    "test": [
+      "python",
+      "-c",
+      "print('cache_syntax build-only check done')"
+    ],
+    "debug": [
+      "python",
+      "-c",
+      "print('cache_syntax has no runtime binary')"
+    ],
+    "memcheck": [
+      "python",
+      "-c",
+      "print('cache_syntax has no runtime binary')"
+    ]
+  },
+  "parallel_allocator": {
+    "build": [
+      "python",
+      "test/run_parallel_allocator_test.py"
+    ],
+    "test": [
+      "python",
+      "test/run_parallel_allocator_test.py"
+    ],
+    "debug": [
+      "python",
+      "-c",
+      "print('use cmake debug in malloc_parallelism/build')"
+    ],
+    "memcheck": [
+      "python",
+      "test/run_parallel_allocator_test.py"
+    ]
+  },
+  "local_suite": {
+    "build": [
+      "python",
+      "test/run_local_feature_suite.py"
+    ],
+    "test": [
+      "python",
+      "test/run_local_feature_suite.py"
+    ],
+    "debug": [
+      "python",
+      "-c",
+      "print('run module specific debug commands')"
+    ],
+    "memcheck": [
+      "python",
+      "test/run_local_feature_suite.py"
+    ]
+  }
+}

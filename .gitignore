@@ -1,0 +1,9 @@
+# Build artifacts
+bin/
+build/
+**/bin/
+**/build/
+
+# AI-generated markdown constraints
+bcst_csapp-main/**/*.md
+.claude/**/*.md
